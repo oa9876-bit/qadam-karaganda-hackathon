@@ -14,6 +14,7 @@
 
 - Сайт на GitHub Pages: https://oa9876-bit.github.io/qadam-karaganda-hackathon/
 - Репозиторий: https://github.com/oa9876-bit/qadam-karaganda-hackathon
+- Презентация «Qadam — итоги проекта» (PDF, 10 слайдов): [docs/qadam-itogi-proekta.pdf](docs/qadam-itogi-proekta.pdf)
 - [Другие ссылки на проект, если появятся]
 
 ## Что есть в прототипе
@@ -50,6 +51,8 @@
 ```
 .
 ├── index.html   # всё приложение (открывается по ссылке GitHub Pages)
+├── docs/
+│   └── qadam-itogi-proekta.pdf   # презентация: итоги, опрос школьников, обратная связь бизнеса
 ├── README.md
 └── .gitignore
 ```
