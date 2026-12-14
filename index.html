@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qadam — первая задача</title>
+<meta name="claude:search" content="Кликабельный прототип платформы, где малый бизнес из разных регионов публикует короткие учебные задачи для школьников. Показан полный процесс: проверка компании по БИН, модерация, отклик школьника, подпись согласия родителем через eGov, безопасная сделка, чат под модерацией, приёмка, споры, отзыв и приглашение. Есть роли предпринимателя, школьника, родителя и модератора, дашборд метрики и тезисы питча на русском и казахском.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1820);--ink:light-dark(#10202b,#e6f0f4);--mute:light-dark(#4f6470,#9fb4bf);--sky:#0a7cae;--skyd:light-dark(#075f86,#0a6a95);--gold:#f5b700;--pale:light-dark(#e9f4f9,#12283a);--card:light-dark(#ffffff,#102230);--line:light-dark(#cfe0e8,#244257);--ok:light-dark(#137a4b,#4fd08f);--bad:light-dark(#b3261e,#ff8a80);--okbg:light-dark(#dcf3e7,#123a2a);--badbg:light-dark(#fde4e1,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.12;margin:0 0 .45em;font-weight:700}
+h1{font-size:clamp(24px,4vw,40px)}h2{font-size:clamp(19px,2.4vw,26px)}h3{font-size:16.5px;font-weight:500}
+p{margin:.3em 0 .8em}a{color:var(--sky)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--sky);color:#fff}
+.top{display:flex;align-items:center;gap:16px;justify-content:space-between;padding-top:14px;flex-wrap:wrap}
+.logo{font:700 22px Unbounded,sans-serif;display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font:600 14px Inter;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.lang button.on{background:#fff;color:var(--sky)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding:22px 0 26px;align-items:end}
+.hero p{font-size:16.5px;max-width:62ch;opacity:.95;margin:0}
+.kpi{background:var(--gold);color:#1a1400;border-radius:18px;padding:16px 20px}
+.kpi b{font:700 clamp(40px,5.5vw,58px)/1 Unbounded,sans-serif;display:block}
+.kpi small{font-size:14px}
+nav{background:var(--skyd);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav button{flex:none;border:0;background:none;color:#e3f3fb;font:600 15px Inter;padding:14px 12px;cursor:pointer;border-bottom:3px solid transparent;min-height:48px}
+nav button.on{color:#fff;border-bottom-color:var(--gold)}
+nav button sup{background:var(--gold);color:#1a1400;border-radius:99px;padding:0 6px;font-size:11px;margin-left:3px}
+main{padding:24px 0 60px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.pale{background:var(--pale);border-color:transparent}
+.stack>*+*{margin-top:14px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 14px}
+.tpl{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;min-height:44px}
+.tpl.on{border-color:var(--sky);background:var(--pale)}
+.tpl strong{display:block;font-size:14.5px;line-height:1.3}.tpl span{font-size:13px;color:var(--mute)}
+.ic{display:inline-block;width:32px;height:32px;border-radius:10px;background:var(--sky);color:#fff;font:700 14px/32px Unbounded;text-align:center;flex:none}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Inter;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input[type=range]{padding:0;border:0;accent-color:var(--sky)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--sky);flex:none;margin:2px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:var(--sky);color:#fff;font:600 15px Inter;padding:11px 16px;cursor:pointer;min-height:44px;text-align:center}
+.btn.alt{background:var(--pale);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#1a1400}
+.btn.red{background:var(--badbg);color:var(--bad)}
+.btn.ghost{background:none;border:1px dashed var(--line);color:var(--mute);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.act small{display:block;font-size:13px;color:var(--mute);margin-top:5px;line-height:1.4}
+.act .btn{width:100%}
+.law{list-style:none;padding:0;margin:6px 0}
+.law li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.law li:last-child{border:0}
+.law em{font-style:normal;color:var(--mute);font-size:13px;display:block}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.meter div{height:100%;background:var(--ok)}
+.warn{color:var(--bad);font-weight:600;font-size:14px}
+.okt{color:var(--ok);font-weight:600;font-size:14px}
+.doc{white-space:pre-wrap;font:13.5px/1.6 Inter;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px;max-height:280px;overflow:auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;margin:10px 0 4px}
+.steps span{flex:1 1 90px;font-size:12.5px;padding:6px 8px;border-radius:8px;background:var(--pale);color:var(--mute);line-height:1.25}
+.steps span.d{background:var(--okbg);color:var(--ok)}
+.steps span.c{background:var(--sky);color:#fff;font-weight:600}
+.steps span.x{background:var(--badbg);color:var(--bad);font-weight:600}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pale);color:var(--ink);margin:2px 6px 2px 0}
+.pill.v{background:var(--okbg);color:var(--ok)}
+.pill.g{background:var(--gold);color:#1a1400}
+.pill.r{background:var(--badbg);color:var(--bad)}
+.meta{font-size:13.5px;color:var(--mute)}
+.head{display:flex;gap:12px;align-items:flex-start}
+.next{background:var(--pale);border-radius:12px;padding:10px 14px;font-size:14.5px;margin-top:10px}
+.next b{color:var(--sky)}
+.chat{border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden}
+.chat .bar{background:var(--pale);padding:8px 12px;font-size:13px;color:var(--mute)}
+.msgs{max-height:230px;overflow:auto;padding:10px 12px;display:grid;gap:8px}
+.m{max-width:85%;padding:7px 11px;border-radius:12px;background:var(--pale);font-size:14.5px}
+.m.me{justify-self:end;background:var(--sky);color:#fff}
+.m.sys{justify-self:center;background:none;color:var(--mute);font-size:12.5px;text-align:center}
+.m i{display:block;font-style:normal;font-size:11.5px;opacity:.75}
+.m.flag{outline:2px solid var(--bad)}
+.send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.notes{list-style:none;padding:0;margin:0}
+.notes li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.notes li:last-child{border:0}
+.notes i{font-style:normal;color:var(--mute);font-size:12.5px;display:block}
+.stars button{border:0;background:none;font-size:26px;cursor:pointer;color:var(--line);padding:0 2px;min-height:44px;min-width:36px}
+.stars button.on{color:var(--gold)}
+.big{font:700 clamp(50px,8vw,88px)/1 Unbounded,sans-serif;color:var(--sky)}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.8em;gap:10px;align-items:center;font-size:14px}
+.br .t{height:22px;background:var(--pale);border-radius:6px;overflow:hidden}
+.br .t div{height:100%;background:var(--sky);border-radius:6px}
+.br .t div.h{background:var(--gold)}
+.br b{text-align:right}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--pale);border-radius:14px;padding:14px}
+.stat b{font:700 26px Unbounded,sans-serif;display:block}
+.stat span{font-size:13px;color:var(--mute)}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1a1400;font:700 15px/44px Unbounded;text-align:center;flex:none}
+.flow{display:grid;gap:10px;counter-reset:s}
+.flow>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.flow>div::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:12px;background:var(--sky);color:#fff;font:700 17px/44px Unbounded;text-align:center}
+.flow b{display:block}
+.flow small{display:block;color:var(--mute);font-size:13.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td.y{color:var(--ok);font-weight:600}td.n{color:var(--bad)}
+.pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.pitch .card h3{color:var(--sky);font-weight:700}
+.pitch ul{padding-left:18px;margin:6px 0}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.empty{padding:16px;text-align:center;color:var(--mute)}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.demo .btn{min-height:38px;padding:7px 12px;font-size:13.5px}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:18px 0 30px}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.br{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5.2em}}
+@media(max-width:600px){table{font-size:13px}.stack2 thead{display:none}.stack2 tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack2 td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack2 td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#f5b700"/><path d="M9 22l6-6 4 4 7-8" stroke="#0a7cae" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Qadam</div>
+  <div class="lang" role="group" aria-label="Язык / Тіл"><button id="l-ru" class="on">Рус</button><button id="l-kz">Қаз</button></div>
+ </div>
+ <div class="wrap hero">
+  <div><h1 id="heroT">Первая безопасная задача для школьника — от местного бизнеса</h1><p id="heroP"></p></div>
+  <div class="kpi"><small id="kpiL"></small><b id="kpiV">—</b><small id="kpiS"></small></div>
+ </div>
+</header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap note" id="foot"></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+let lang='ru';
+const L=(r,k)=>lang==='ru'?r:k;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=p=>p?p.toLocaleString('ru-RU')+' ₸':L('без оплаты','төлемсіз');
+const num=x=>String(Math.round(x*10)/10).replace('.',',');
+
+/* ---------- reference data ---------- */
+const REG=[['Караганда','Қарағанды'],['Астана','Астана'],['Алматы','Алматы'],['Шымкент','Шымкент'],['Павлодар','Павлодар'],['Усть-Каменогорск','Өскемен'],['Актобе','Ақтөбе']];
+const rn=i=>REG[i][lang==='ru'?0:1];
+const CO=[['ТОО «Нура Coffee»',0,'210540001234'],['ИП «Нан Үйі»',0,'870312300456'],['ИП «Цветы Жусан»',0,'920101400789'],['ТОО «Майкудук Мотор»',0,'150640012345'],['ТОО «Кенды Принт»',0,'190240023456'],['ТОО «Steppe Dev»',0,'200840034567'],['ТОО «Сарыарка Fit»',1,'180540045678'],['ИП «Есиль Brew»',1,'950505300111'],['ИП «Пекарня Апорт»',2,'880808400222'],['ТОО «Йога Медеу»',2,'170340056789'],['ИП «Степной сувенир»',2,'900909300333'],['ИП «Чайхана Самал»',3,'850505400444'],['ТОО «Туран Текстиль»',3,'160140067890'],['ТОО «Маркет Ертіс»',4,'140940078901'],['ТОО «Алтай Тур»',5,'130340089012'],['ТОО «Ақтөбе Авто»',6,'120740090123']];
+const TPL=[
+{id:'poster',k:'А',ru:'Дизайн афиши',kz:'Афиша дизайны',h:6,d:['Сделать афишу к событию в 2 форматах: A3 для печати и 1080×1350 для Instagram. Приёмка: 2 варианта на выбор, исходник в Canva/Figma, 1 раунд правок.','Іс-шараға 2 форматта афиша: басып шығаруға A3 және Instagram үшін 1080×1350. Қабылдау: таңдауға 2 нұсқа, Canva/Figma файлы, 1 рет түзету.']},
+{id:'table',k:'Т',ru:'Таблица учёта',kz:'Есеп кестесі',h:8,d:['Настроить Google-таблицу учёта товаров: формулы остатков, фильтры, сводка по неделям. Приёмка: работает на наших данных за месяц, есть короткая инструкция.','Тауар есебіне Google-кесте баптау: қалдық формулалары, сүзгілер, апталық жиынтық. Қабылдау: бір айлық деректермен жұмыс істейді, қысқа нұсқаулық бар.']},
+{id:'menu',k:'М',ru:'Перевод меню на казахский',kz:'Мәзірді қазақшаға аудару',h:5,d:['Перевести меню (≈60 позиций) на казахский и сверстать двуязычную версию. Приёмка: проверка носителем языка, файл для печати.','Мәзірді (≈60 позиция) қазақшаға аударып, екі тілді нұсқасын беттеу. Қабылдау: тіл иесінің тексеруі, басып шығаруға файл.']},
+{id:'reels',k:'Р',ru:'Рилс для соцсетей',kz:'Әлеуметтік желіге рилс',h:10,d:['Снять и смонтировать 3 рилс по 15–30 секунд. Съёмка днём в нашем помещении при сотруднике. Приёмка: 3 ролика с субтитрами.','15–30 секундтық 3 рилс түсіріп, монтаждау. Түсірілім күндіз, біздің орында, қызметкердің қатысуымен. Қабылдау: субтитрлі 3 ролик.']},
+{id:'site',k:'С',ru:'Тест сайта',kz:'Сайтты тестілеу',h:12,d:['Проверить сайт и форму заказа с телефона и компьютера, записать ошибки в таблицу со скриншотами. Приёмка: отчёт минимум по 15 сценариям.','Сайт пен тапсырыс формасын телефон мен компьютерден тексеріп, қателерді скриншотпен кестеге жазу. Қабылдау: кемінде 15 сценарий бойынша есеп.']},
+{id:'own',k:'+',ru:'Своя задача',kz:'Өз тапсырмаңыз',h:8,d:['','']}];
+const tplOf=id=>TPL.find(x=>x.id===id);
+const tn=x=>x[lang];
+
+/* ---------- demo clock & state ---------- */
+let now=new Date(2026,11,14,10,0).getTime();const H=3600e3;
+const fmt=ms=>{const d=new Date(ms);return d.toLocaleString(lang==='ru'?'ru-RU':'kk-KZ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+let uid=200;
+const S={view:'emp',me:0,newCo:null,generalConsent:true,stuStrikes:0,coStrikes:{},events:[],stars:{},sel:TPL[0]};
+const child={n:'Айгерим С.',age:15,reg:0,school:'Гимназия №1, 9 класс',phone:'+7 701 *** ** 17',parent:'Сауле С.',card:'**** 4417'};
+
+// history for the dashboard (finished trial tasks)
+let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+const STU=['Данияр К.','Мария П.','Ерасыл Т.','Алина Ж.','Тимур Б.','Аружан М.','Никита Л.','Дана О.','Санжар А.'];
+const hist=[];
+for(let i=0;i<64;i++){const tp=TPL[Math.floor(rnd()*5)],co=i<28?Math.floor(rnd()*6):Math.floor(rnd()*16),m=Math.min(3,Math.floor(i/16)),p=rnd();
+ hist.push({co,reg:CO[co][1],tpl:tp.id,hours:tp.h,stu:STU[Math.floor(rnd()*9)],rating:3+Math.round(rnd()*2),invite:p<.2+m*.07?'repeat':p<.3+m*.1?'intern':'none',month:m});}
+hist.push({co:2,reg:0,tpl:'reels',hours:10,stu:child.n,rating:5,invite:'repeat',month:2,title:'3 рилс к Наурызу',review:'Сняла ролики сама, без подсказок. Будем звать к праздникам.'});
+
+// live tasks
+const mk=o=>Object.assign({id:uid++,weeks:2,age:14,pay:15000,status:'moderation',apps:[],chat:[],logged:0,rework:0,hoursLog:[],deadline:null,payment:'none'},o);
+const tasks=[
+ mk({co:0,tpl:'poster',title:'Афиша для вечера казахской музыки',desc:TPL[0].d[0],hours:6,status:'open',
+  apps:[{n:'Айгерим С.',age:15,reg:0,rating:5,done:1,msg:'Делала афиши для школьного вечера, примеры в профиле.',me:true},{n:'Данияр К.',age:16,reg:0,rating:4.6,done:3,msg:'Работаю в Figma, могу показать 2 афиши.'}]}),
+ mk({co:0,tpl:'menu',title:'Перевод меню на казахский',desc:TPL[2].d[0],hours:5,pay:10000,status:'moderation'}),
+ mk({co:3,tpl:'site',title:'Тест сайта автосервиса',desc:TPL[4].d[0],hours:12,weeks:3,age:16,pay:25000,status:'open'}),
+ mk({co:8,tpl:'table',title:'Таблица учёта для пекарни',desc:TPL[1].d[0],hours:8,status:'open'}),
+ mk({co:11,tpl:'reels',title:'Рилс для чайханы',desc:TPL[3].d[0],hours:10,weeks:3,pay:20000,status:'open'})];
+const cn=t=>t.coN||CO[t.co][0];
+const creg=t=>t.reg??CO[t.co][1];
+const ttl=t=>t.title;
+
+function ev(to,ru,kz,task){S.events.unshift({to,ru,kz,at:now,task})}
+ev(['stu','par'],'Общее согласие на участие в платформе подписано родителем через eGov Mobile. Аккаунт активен.','Платформаға қатысуға жалпы келісімге ата-ана eGov Mobile арқылы қол қойды. Аккаунт белсенді.');
+ev(['emp'],'Компания проверена по БИН в реестре, оферта подписана ЭЦП. Можно публиковать задачи.','Компания БСН бойынша тізілімде тексерілді, оферталарға ЭЦҚ арқылы қол қойылды. Тапсырма жариялауға болады.');
+ev(['mod'],'Новая задача на модерации: «Перевод меню на казахский».','Модерацияда жаңа тапсырма: «Мәзірді қазақшаға аудару».');
+
+/* ---------- statuses ---------- */
+const FLOW=['moderation','open','consent','work','review','done'];
+const ST={moderation:['Модерация','Модерация'],open:['Набор исполнителя','Орындаушы іріктеу'],consent:['Согласие родителя','Ата-ана келісімі'],work:['В работе','Орындалуда'],review:['Приёмка','Қабылдау'],done:['Завершено','Аяқталды'],dispute:['Спор у модератора','Модератордағы дау'],frozen:['Заморожено по жалобе','Шағым бойынша тоқтатылды'],rejected:['Возвращено компании','Компанияға қайтарылды'],cancelled:['Отменено','Тоқтатылды']};
+const stn=s=>ST[s][lang==='ru'?0:1];
+function stepper(t){const cur=['dispute','frozen'].includes(t.status)?FLOW.indexOf(t.prev||'work'):t.status==='rejected'?0:FLOW.indexOf(t.status);
+ return `<div class="steps">${FLOW.map((s,i)=>`<span class="${t.status==='cancelled'?'':i<cur||t.status==='done'?'d':i===cur?(['dispute','frozen','rejected'].includes(t.status)?'x':'c'):''}">${stn(s)}</span>`).join('')}</div>`+(['dispute','frozen','rejected','cancelled'].includes(t.status)?`<span class="pill r">${stn(t.status)}</span>`:'')}
+
+/* ---------- law checklist ---------- */
+const LAW=[['Исполнителю от 14 лет; в 14–15 лет — только лёгкий труд в свободное от учёбы время','Орындаушы 14 жастан; 14–15 жаста — тек оқудан бос уақытта жеңіл жұмыс','ст. 31 ТК РК','ЕК 31-бап'],
+['Письменное согласие одного из родителей или законного представителя — платформа запросит его автоматически','Ата-ананың біреуінің немесе заңды өкілдің жазбаша келісімі — платформа оны автоматты сұрайды','ст. 31 ТК РК','ЕК 31-бап'],
+['Нагрузка в норме: 14–16 лет — до 24 ч/нед, 16–18 — до 36 ч/нед; в учебный год — до 2,5 / 3,5 ч в день','Жүктеме нормада: 14–16 жас — аптасына 24 сағ дейін, 16–18 — 36 сағ дейін; оқу жылында — күніне 2,5 / 3,5 сағ дейін','ст. 69 ТК РК','ЕК 69-бап'],
+['Нет ночной работы (22:00–6:00) и сверхурочных','Түнгі (22:00–6:00) және үстеме жұмыс жоқ','ст. 76, 77 ТК РК','ЕК 76, 77-баптар'],
+['Нет тяжёлых, вредных и опасных работ, алкоголя, табака, ночных заведений, игорного бизнеса','Ауыр, зиянды, қауіпті жұмыс, алкоголь, темекі, түнгі мекеме, ойын бизнесі жоқ','ст. 26 ТК РК','ЕК 26-бап'],
+['Нет полной материальной ответственности','Толық материалдық жауапкершілік жоқ','ст. 26 ТК РК','ЕК 26-бап'],
+['Офлайн-работа — только по адресу компании, днём, при ответственном сотруднике','Офлайн жұмыс — тек компания мекенжайында, күндіз, жауапты қызметкермен','правило платформы','платформа ережесі']];
+
+/* ---------- rendering helpers ---------- */
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+const act=(a,id,label,cons,cls='',dis=false)=>`<div class="act"><button class="btn ${cls}" data-a="${a}" data-id="${id}"${dis?' disabled':''}>${label}</button><small>${cons}</small></div>`;
+const lim=t=>t.age<16?2.5:3.5;
+function taskHead(t){const tp=tplOf(t.tpl);return `<div class="head"><span class="ic">${tp.k}</span><div><b>${esc(ttl(t))}</b><div class="meta">${esc(cn(t))} · ${esc(rn(creg(t)))} · ${t.hours} ${L('ч','сағ')} / ${t.weeks} ${L('нед','апта')} · ${t.age}+ · ${money(t.pay)}</div></div></div>`}
+function notes(role){const l=S.events.filter(e=>e.to.includes(role)).slice(0,7);
+ return `<div class="card"><h3>${L('Уведомления','Хабарламалар')}</h3><ul class="notes">${l.map(e=>`<li>${esc(lang==='ru'?e.ru:e.kz)}<i>${fmt(e.at)}${e.task?' · '+esc(e.task):''}</i></li>`).join('')||`<li class="empty">—</li>`}</ul></div>`}
+const ROLE={emp:['Компания','Компания'],stu:['Школьник','Оқушы'],par:['Родитель','Ата-ана'],mod:['Модератор','Модератор'],sys:['Qadam','Qadam']};
+function chat(t,role){if(!['work','review','dispute','frozen','done'].includes(t.status))return '';
+ const ro=role==='par'||role==='mod'||t.status==='done'||t.status==='frozen';
+ return `<div class="chat"><div class="bar">${L('Чат по задаче. Родитель и модератор видят переписку. Телефоны, ссылки на мессенджеры и соцсети скрываются автоматически.','Тапсырма чаты. Хат алмасуды ата-ана мен модератор көреді. Телефондар, мессенджер мен әлеуметтік желі сілтемелері автоматты жасырылады.')}</div>
+ <div class="msgs">${t.chat.map(m=>m.from==='sys'?`<div class="m sys">${esc(lang==='ru'?m.ru:m.kz)}</div>`:`<div class="m${m.from===role?' me':''}${m.flag?' flag':''}"><i>${ROLE[m.from][lang==='ru'?0:1]} · ${fmt(m.at)}</i>${esc(m.text)}</div>`).join('')}</div>
+ ${ro?'':`<div class="send"><input id="ci${t.id}-${role}" aria-label="${L('Сообщение','Хабарлама')}" placeholder="${L('Написать сообщение…','Хабарлама жазу…')}"><button class="btn" data-a="send" data-id="${t.id}" data-r="${role}">${L('Отправить','Жіберу')}</button></div>`}</div>`}
+function nextLine(t){const N={moderation:['Модератор проверит задачу до '+fmt(t.deadline||now+24*H)+'. Пока школьники её не видят.','Модератор тапсырманы '+fmt(t.deadline||now+24*H)+' дейін тексереді. Оған дейін оқушылар көрмейді.'],
+ open:['Школьники региона видят задачу и откликаются. Компания выбирает исполнителя.','Өңір оқушылары тапсырманы көріп, өтінім береді. Компания орындаушыны таңдайды.'],
+ consent:['Ждём подпись родителя до '+fmt(t.deadline)+'. Если не подпишет — оплата вернётся компании, задача снова откроется.','Ата-ана қолын '+fmt(t.deadline)+' дейін күтеміз. Қол қоймаса — төлем компанияға қайтады, тапсырма қайта ашылады.'],
+ work:['Срок сдачи: '+fmt(t.deadline)+'. Школьник отмечает часы, родитель видит их.','Тапсыру мерзімі: '+fmt(t.deadline)+'. Оқушы сағаттарды белгілейді, ата-ана көреді.'],
+ review:['У компании 3 дня на приёмку — до '+fmt(t.deadline)+'. Если молчит, работа принимается автоматически и деньги уходят родителю.','Компанияда қабылдауға 3 күн бар — '+fmt(t.deadline)+' дейін. Үнсіз қалса, жұмыс автоматты қабылданып, ақша ата-анаға түседі.'],
+ done:[t.reviewed?'Отзыв опубликован в профиле школьника.':'Компания оставляет верифицированный отзыв (в течение 7 дней) и решает о приглашении.',t.reviewed?'Пікір оқушы профиліне жарияланды.':'Компания расталған пікір қалдырады (7 күн ішінде) және шақыру туралы шешеді.'],
+ dispute:['Модератор изучает переписку и результат и решает спор за 2 рабочих дня. Деньги заморожены.','Модератор хат алмасу мен нәтижені зерттеп, дауды 2 жұмыс күнінде шешеді. Ақша тоқтатылған.'],
+ frozen:['Задача остановлена по жалобе. Модератор свяжется с родителем в течение 24 ч.','Тапсырма шағым бойынша тоқтатылды. Модератор 24 сағ ішінде ата-анамен байланысады.'],
+ rejected:['Модератор вернул задачу: '+(t.reason||'')+'. Исправьте и отправьте снова.','Модератор қайтарды: '+(t.reason||'')+'. Түзетіп, қайта жіберіңіз.'],
+ cancelled:['Задача закрыта. '+(t.cancelNote||''),'Тапсырма жабылды. '+(t.cancelNote||'')]}[t.status];
+ return `<div class="next"><b>${L('Что дальше','Әрі қарай')}:</b> ${esc(lang==='ru'?N[0]:N[1])}</div>`}
+const demoSkip=(a,id,ru,kz)=>`<div class="demo">${L('Демо-время','Демо-уақыт')}: <button class="btn ghost" data-a="${a}" data-id="${id}">${L(ru,kz)}</button></div>`;
+
+/* ---------- role panels for one task ---------- */
+function panel(t,role){let a='';const id=t.id,s=t.status,w=t.worker;
+ if(role==='emp'){
+  if(s==='open'){a=t.apps.length?`<h3 style="margin-top:14px">${L('Отклики','Өтінімдер')} (${t.apps.length})</h3>`+t.apps.map((p,i)=>`<div class="card pale" style="margin-top:8px"><div class="who"><div class="av">${p.n.split(' ').map(x=>x[0]).join('')}</div><div><b>${esc(p.n)}, ${p.age}</b> · ${esc(rn(p.reg))}<div class="meta">★ ${num(p.rating)} · ${L('задач завершено','аяқталған тапсырма')}: ${p.done} · ${L('телефон и школа скрыты','телефон мен мектеп жасырылған')}</div></div></div><p>«${esc(p.msg)}»</p>${act('pick',id+':'+i,t.pay?L('Выбрать и зарезервировать ','Таңдап, резервтеу ')+money(t.pay):L('Выбрать исполнителя','Орындаушыны таңдау'),L('Деньги заморозятся на счёте платформы. Родителю придёт SMS со ссылкой на согласие по этой задаче, срок 48 ч. Остальным откликнувшимся — вежливый отказ.','Ақша платформа шотында тоқтатылады. Ата-анаға осы тапсырма бойынша келісім сілтемесі бар SMS келеді, мерзімі 48 сағ. Басқа үміткерлерге — сыпайы бас тарту.'))}</div>`).join(''):`<p class="meta">${L('Пока нет откликов.','Әзірге өтінім жоқ.')}</p>`;
+   a+=`<div class="acts">${act('withdraw',id,L('Снять задачу','Тапсырманы алып тастау'),L('Задача исчезнет из ленты, откликнувшиеся получат уведомление. Без штрафа, пока исполнитель не выбран.','Тапсырма лентадан жойылады, үміткерлерге хабарлама барады. Орындаушы таңдалмаса — айыппұлсыз.'),'alt')}</div>`}
+  if(s==='consent')a=`<p class="meta">${L('Исполнитель','Орындаушы')}: <b>${esc(w)}</b>. ${L('Ожидаем подпись родителя.','Ата-ана қолын күтудеміз.')}</p>`+demoSkip('expire',id,'Прошло 48 часов без подписи','Қолсыз 48 сағат өтті');
+  if(s==='review'){a=`<p>${L('Результат','Нәтиже')}: <a href="#emp">${esc(t.result)}</a></p>${t.comment?`<p class="meta">«${esc(t.comment)}»</p>`:''}<div class="acts">${act('accept',id,L('Принять работу','Жұмысты қабылдау'),L('Деньги из резерва уйдут на карту родителя. Откроется форма отзыва.','Резервтегі ақша ата-ана картасына түседі. Пікір формасы ашылады.'),'gold')}${t.rework<2?act('rework',id,L('Вернуть на доработку','Пысықтауға қайтару')+` (${2-t.rework})`,L('Нужно написать, что исправить. Максимум 2 раунда, срок продлится на 3 дня.','Нені түзету керектігін жазыңыз. Ең көбі 2 рет, мерзім 3 күнге ұзарады.'),'alt'):''}${act('dispute',id,L('Открыть спор','Дау ашу'),L('Если результат не соответствует описанию. Деньги заморозятся, решение примет модератор.','Нәтиже сипаттамаға сай болмаса. Ақша тоқтатылады, шешімді модератор қабылдайды.'),'red')}</div><label for="rw${id}">${L('Что исправить (для доработки или спора)','Нені түзету керек (пысықтау немесе дау үшін)')}</label><input id="rw${id}">`+demoSkip('autoaccept',id,'Прошло 3 дня без ответа компании','Компания жауапсыз 3 күн өтті')}
+  if(s==='done'&&!t.reviewed){a=`<h3 style="margin-top:14px">${L('Верифицированный отзыв','Расталған пікір')}</h3>${[['Качество','Сапа'],['Сроки','Мерзім'],['Общение','Қарым-қатынас']].map((c,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${L(c[0],c[1])}</span><span class="stars">${[1,2,3,4,5].map(n=>`<button aria-label="${L(c[0],c[1])} ${n}" data-a="star" data-id="${id}:${i}:${n}" class="${(S.stars[id+':'+i]||0)>=n?'on':''}">★</button>`).join('')}</span></div>`).join('')}<label for="tx${id}">${L('Отзыв для профиля школьника','Оқушы профиліне пікір')}</label><textarea id="tx${id}"></textarea><div class="acts">${act('rev',id+':repeat',L('Пригласить на повторную задачу','Қайта тапсырмаға шақыру'),L('Школьник и родитель получат приглашение. Новая задача пройдёт модерацию и новое согласие родителя.','Оқушы мен ата-анаға шақыру барады. Жаңа тапсырма модерация мен жаңа ата-ана келісімінен өтеді.'),'gold')}${act('rev',id+':intern',L('Пригласить на стажировку','Тағылымдамаға шақыру'),L('Платформа предложит шаблон договора стажировки с участием родителя и проверкой норм ТК.','Платформа ата-ана қатысатын және ЕК нормалары тексерілетін тағылымдама шартының үлгісін ұсынады.'))}${act('rev',id+':none',L('Отзыв без приглашения','Шақырусыз пікір'),L('Отзыв попадёт в профиль. Метрика платформы учтёт, что приглашения не было.','Пікір профильге түседі. Платформа метрикасы шақыру болмағанын ескереді.'),'alt')}</div>`}
+  if(s==='rejected')a=`<div class="acts">${act('resubmit',id,L('Исправить и отправить снова','Түзетіп, қайта жіберу'),L('Задача вернётся в очередь модерации.','Тапсырма модерация кезегіне оралады.'))}</div>`;
+ }
+ if(role==='stu'){
+  if(s==='consent')a=`<p class="meta">${L('Вас выбрали! Мы отправили родителю SMS со ссылкой на согласие. Работу можно начинать только после подписи.','Сізді таңдады! Ата-анаңызға келісім сілтемесі бар SMS жібердік. Жұмысты тек қол қойылғаннан кейін бастауға болады.')}</p>`;
+  if(s==='work'){const lm=lim(t);a=`<p class="meta">${L('Отмечено','Белгіленді')}: <b>${num(t.logged)} ${L('из','/')} ${t.hours} ${L('ч','сағ')}</b> · ${L('лимит в учебный день','оқу күніндегі шек')}: ${num(lm)} ${L('ч','сағ')}</p><div class="row"><div><label for="hl${id}">${L('Сегодня отработано, ч','Бүгін жұмыс істелді, сағ')}</label><input id="hl${id}" type="number" min="0.5" max="${lm}" step="0.5" value="2"></div><div style="align-self:end">${act('log',id,L('Отметить часы','Сағатты белгілеу'),L('Родитель видит часы. Больше дневного лимита или после 22:00 отметить нельзя.','Ата-ана сағатты көреді. Күндік шектен артық немесе 22:00-ден кейін белгілеуге болмайды.'),'alt')}</div></div>
+   <label for="rl${id}">${L('Ссылка на результат','Нәтижеге сілтеме')}</label><input id="rl${id}" value="drive.google.com/qadam-${id}"><label for="rc${id}">${L('Комментарий','Түсініктеме')}</label><input id="rc${id}">
+   <div class="acts">${act('submit',id,L('Сдать результат','Нәтижені тапсыру'),L('Компания получит уведомление. У неё 3 дня, чтобы принять работу или вернуть на доработку.','Компанияға хабарлама барады. Қабылдауға немесе пысықтауға қайтаруға 3 күн бар.'),'gold')}${act('quit',id,L('Отказаться от задачи','Тапсырмадан бас тарту'),t.logged===0?L('Пока часов нет — без штрафа. Деньги вернутся компании, задача снова откроется.','Сағат жоқ — айыппұлсыз. Ақша компанияға қайтады, тапсырма қайта ашылады.'):L('Часы уже отмечены: оплата за них уйдёт родителю, но в профиле появится срыв. 2 срыва — пауза на отклики 30 дней.','Сағат белгіленген: олар үшін төлем ата-анаға түседі, бірақ профильде бұзу пайда болады. 2 бұзу — 30 күн өтінімге үзіліс.'),'alt')}${act('complain',id,L('Пожаловаться','Шағымдану'),L('Если просят лишнего, работать ночью или встретиться не по адресу. Задача сразу остановится, модератор свяжется с родителем.','Артық нәрсе сұраса, түнде жұмыс немесе басқа жерде кездесу ұсынса. Тапсырма бірден тоқтайды, модератор ата-анамен байланысады.'),'red')}</div>`}
+  if(s==='review')a=`<p class="meta">${L('Работа на приёмке. Если компания не ответит за 3 дня, она примется автоматически.','Жұмыс қабылдауда. Компания 3 күн жауап бермесе, автоматты қабылданады.')}</p>`;
+  if(s==='done')a=t.reviewed?`<p>★ ${t.rating} · «${esc(t.review)}» <span class="pill v">✓ ${L('Верифицирован','Расталған')}: ${esc(cn(t))}</span>${t.invite!=='none'?`<span class="pill g">${t.invite==='repeat'?L('Приглашение: повторная задача','Шақыру: қайта тапсырма'):L('Приглашение: стажировка','Шақыру: тағылымдама')}</span>`:''}</p>`:`<p class="meta">${L('Работа принята, оплата ушла родителю. Ждём отзыв компании.','Жұмыс қабылданды, төлем ата-анаға түсті. Компания пікірін күтеміз.')}</p>`;
+ }
+ if(role==='par'){
+  if(s==='consent')a=`<h3 style="margin-top:12px">${L('Документ на подпись','Қол қоюға құжат')}</h3><div class="doc">${esc(consentDoc(t))}</div><div class="acts">${act('sign',id,L('Подписать через eGov Mobile','eGov Mobile арқылы қол қою'),L('Откроется eGov Mobile, подпись по QR и биометрии. Копия PDF придёт вам и компании, у ребёнка откроется чат и старт работы.','eGov Mobile ашылады, QR мен биометрия арқылы қол қою. PDF көшірмесі сізге және компанияға келеді, балаға чат пен жұмыс ашылады.'),'gold')}${act('decline',id,L('Отказать','Бас тарту'),L('Задача не начнётся, деньги вернутся компании. Ребёнку придёт уведомление, штрафов нет.','Тапсырма басталмайды, ақша компанияға қайтады. Балаға хабарлама келеді, айыппұл жоқ.'),'alt')}</div>`;
+  if(s==='work')a=`<p class="meta">${L('Отмечено часов','Белгіленген сағат')}: <b>${num(t.logged)} / ${t.hours}</b>. ${L('Адрес работы и ответственный','Жұмыс мекенжайы мен жауапты адам')}: ${esc(cn(t))}, ${esc(rn(creg(t)))} · ${L('менеджер Алия Н.','менеджер Әлия Н.')}</p><div class="acts">${act('complain',id,L('Пожаловаться и остановить','Шағымдану және тоқтату'),L('Задача и деньги замораживаются, модератор свяжется с вами в течение 24 ч.','Тапсырма мен ақша тоқтатылады, модератор 24 сағ ішінде хабарласады.'),'red')}</div>`;
+  if(s==='done')a=`<p class="okt">${t.pay?L('Выплачено на карту ','Картаға төленді ')+child.card+': '+money(t.pay):L('Учебная задача без оплаты','Төлемсіз оқу тапсырмасы')}</p>`;
+ }
+ return `<div class="card">${taskHead(t)}${stepper(t)}${nextLine(t)}${a}${chat(t,role)}</div>`}
+
+function consentDoc(t){const lm=num(lim(t));return lang==='ru'?
+`СОГЛАСИЕ РОДИТЕЛЯ (ЗАКОННОГО ПРЕДСТАВИТЕЛЯ) НА ВЫПОЛНЕНИЕ ЗАДАЧИ
+
+Я, ${child.parent}, ИИН подтверждается через eGov, родитель ${child.n} (${child.age} лет), даю согласие на выполнение задачи «${t.title}».
+Заказчик: ${cn(t)}, БИН ${t.bin||CO[t.co][2]}, г. ${rn(creg(t))}. Ответственный: менеджер Алия Н.
+Объём: ${t.hours} ч за ${t.weeks} нед., только в свободное от учёбы время, не более ${lm} ч в день, не позднее 22:00, без сверхурочных.
+Вознаграждение: ${money(t.pay)}, зарезервировано на платформе, выплата на карту родителя после приёмки.
+Связь только через чат платформы; я вижу переписку.
+Согласие на обработку персональных данных ребёнка в объёме: имя, возраст, город, результат и отзывы. Срок — до окончания задачи и 1 год хранения отзыва. Согласие можно отозвать в приложении.`:
+`ТАПСЫРМАНЫ ОРЫНДАУҒА АТА-АНАНЫҢ (ЗАҢДЫ ӨКІЛДІҢ) КЕЛІСІМІ
+
+Мен, ${child.parent}, ЖСН eGov арқылы расталады, ${child.n} (${child.age} жас) ата-анасы, «${t.title}» тапсырмасын орындауға келісім беремін.
+Тапсырыс беруші: ${cn(t)}, БСН ${t.bin||CO[t.co][2]}, ${rn(creg(t))} қ. Жауапты: менеджер Әлия Н.
+Көлемі: ${t.weeks} аптада ${t.hours} сағ, тек оқудан бос уақытта, күніне ${lm} сағаттан аспай, 22:00-ден кешіктірмей, үстеме жұмыссыз.
+Сыйақы: ${money(t.pay)}, платформада резервтелген, қабылдағаннан кейін ата-ана картасына төленеді.
+Байланыс тек платформа чаты арқылы; хат алмасуды мен көремін.
+Баланың дербес деректерін өңдеуге келісім: аты, жасы, қаласы, нәтижесі мен пікірлері. Мерзімі — тапсырма аяқталғанша және пікірді 1 жыл сақтау. Келісімді қосымшада кері қайтаруға болады.`}
+
+/* ---------- views ---------- */
+const VIEWS=[['emp','Предприниматель','Кәсіпкер'],['stu','Школьник','Оқушы'],['par','Родитель','Ата-ана'],['mod','Модератор','Модератор'],['how','Как это работает','Қалай жұмыс істейді'],['dash','Дашборд','Дашборд'],['pitch','Питч','Питч']];
+const badge=v=>{const n=v==='par'?tasks.filter(t=>t.status==='consent'&&t.worker===child.n).length:v==='mod'?tasks.filter(t=>['moderation','dispute','frozen'].includes(t.status)).length+(S.newCo&&S.newCo.step==='check'?1:0):0;return n?`<sup>${n}</sup>`:''};
+function navR(){$('nav').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}" class="${S.view===v[0]?'on':''}"${S.view===v[0]?' aria-current="page"':''}>${L(v[1],v[2])}${badge(v[0])}</button>`).join('')}
+
+function vEmp(){const me=S.me,mine=tasks.filter(t=>me===-1?t.coN&&t.coN===S.newCo?.name:t.co===me&&!t.coN);
+ const verified=me>=0||S.newCo?.step==='ok';const strikes=S.coStrikes[me>=0?me:'new']||0;
+ const coSel=`<label for="as">${L('Вы вошли как','Сіз кірдіңіз')}</label><select id="as">${CO.map((c,i)=>`<option value="${i}"${i===me?' selected':''}>${esc(c[0])} — ${esc(rn(c[1]))}</option>`).join('')}<option value="-1"${me===-1?' selected':''}>${L('+ Новая компания (регистрация)','+ Жаңа компания (тіркелу)')}</option></select>`;
+ let ver='';
+ if(me>=0)ver=`<p><span class="pill v">✓ ${L('БИН/ИИН проверен в реестре','БСН/ЖСН тізілімде тексерілді')}: ${CO[me][2]}</span><span class="pill v">✓ ${L('Оферта подписана ЭЦП','Оферта ЭЦҚ-мен қол қойылды')}</span><span class="pill${strikes?' r':''}">${L('Нарушения','Бұзушылықтар')}: ${strikes} / 3</span></p>`;
+ else{const n=S.newCo||{step:'form',name:'',bin:'',reg:0};S.newCo=n;
+  ver=n.step==='ok'?`<p><span class="pill v">✓ ${esc(n.name)}, ${L('БИН','БСН')} ${esc(n.bin)}</span><span class="pill v">✓ ${L('Оферта подписана','Оферта қол қойылды')}</span></p>`:
+  `<div class="row"><div><label for="nc-n">${L('Название (как в реестре)','Атауы (тізілімдегідей)')}</label><input id="nc-n" value="${esc(n.name)}"></div><div><label for="nc-b">${L('БИН или ИИН для ИП, 12 цифр','БСН немесе ЖК үшін ЖСН, 12 сан')}</label><input id="nc-b" inputmode="numeric" maxlength="12" value="${esc(n.bin)}"></div><div><label for="nc-r">${L('Регион','Өңір')}</label><select id="nc-r">${REG.map((g,i)=>`<option value="${i}"${i===n.reg?' selected':''}>${rn(i)}</option>`).join('')}</select></div></div>
+  <div class="acts">${n.step==='form'?act('bin','0',L('Проверить БИН','БСН тексеру'),L('Платформа проверит по госреестру, что компания действует и не в списке недобросовестных. Без этого публиковать нельзя.','Платформа мемлекеттік тізілім бойынша компанияның жұмыс істейтінін және жосықсыздар тізімінде жоқтығын тексереді. Онсыз жариялауға болмайды.')):act('offer','0',L('Подписать оферту через eGov QR','eGov QR арқылы оферталарға қол қою'),L('Оферта: ответственность компании за безопасность школьника, запрет на вывод общения из чата, правила оплаты и штрафов.','Оферта: оқушы қауіпсіздігіне компания жауапкершілігі, чаттан тыс байланысқа тыйым, төлем және айыппұл ережелері.'),'gold')}</div>`;}
+ const sel=S.sel,own=sel.id==='own';
+ const form=`<div class="card"><h2>${L('Новая задача','Жаңа тапсырма')}</h2><p class="meta">${L('Шаблон или своя задача. После отправки её проверит модератор.','Үлгі немесе өз тапсырмаңыз. Жіберілгеннен кейін модератор тексереді.')}</p>
+ <div class="tpls">${TPL.map(x=>`<button class="tpl${x===sel?' on':''}" data-a="tpl" data-id="${x.id}"><span class="ic">${x.k}</span><strong>${tn(x)}</strong><span>${x.id==='own'?L('опишите сами','өзіңіз сипаттаңыз'):x.h+' '+L('ч','сағ')}</span></button>`).join('')}</div>
+ <label for="f-title">${L('Название задачи','Тапсырма атауы')}</label><input id="f-title" value="${own?'':esc(tn(sel))}" placeholder="${own?L('Например: оформить витрину к Новому году','Мысалы: витринаны Жаңа жылға безендіру'):''}">
+ <label for="f-desc">${L('Что сделать, что сдать и как примете результат','Не істеу, не тапсыру және нәтижені қалай қабылдайсыз')}</label><textarea id="f-desc" placeholder="${L('Критерии приёмки важны: по ним модератор решает споры','Қабылдау критерийлері маңызды: модератор дауды солар бойынша шешеді')}">${esc(sel.d[lang==='ru'?0:1])}</textarea>
+ <div class="row"><div><label for="f-h">${L('Объём, часов','Көлемі, сағат')}: <b id="f-hv">${sel.h}</b></label><input id="f-h" type="range" min="5" max="15" value="${sel.h}"></div><div><label for="f-w">${L('Срок, недель','Мерзімі, апта')}</label><select id="f-w"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div><div><label for="f-age">${L('Возраст','Жасы')}</label><select id="f-age"><option value="14">14–15</option><option value="16">16–17</option></select></div><div><label for="f-pay">${L('Оплата, ₸','Төлем, ₸')}</label><input id="f-pay" type="number" min="0" step="1000" value="15000"></div><div><label for="f-fmt">${L('Формат','Формат')}</label><select id="f-fmt"><option value="r">${L('Удалённо','Қашықтан')}</option><option value="o">${L('В офисе, днём','Кеңседе, күндіз')}</option></select></div></div>
+ <p id="load" class="okt"></p>
+ <h3 style="margin-top:14px">${L('Чек-лист норм ТК РК','ҚР ЕК нормаларының тізімі')}</h3><div class="meter"><div id="lawM"></div></div>
+ <ul class="law">${LAW.map((s,i)=>`<li><input type="checkbox" id="c${i}"><label for="c${i}" style="margin:0;font-weight:500">${L(s[0],s[1])}<em>${L(s[2],s[3])}</em></label></li>`).join('')}</ul>
+ <div class="acts">${act('publish','0',L('Отправить на модерацию','Модерацияға жіберу'),verified?L('Модератор проверит за 24 ч. Оплату резервировать пока не нужно — только при выборе исполнителя.','Модератор 24 сағ ішінде тексереді. Төлемді тек орындаушыны таңдағанда резервтейсіз.'):L('Сначала пройдите проверку компании выше.','Алдымен жоғарыда компания тексеруінен өтіңіз.'),'gold',!verified)}</div>
+ <p class="note">${L('Подсказка, не юридическая консультация. Правовую форму сделки стоит согласовать с юристом.','Бұл кеңес, заңгерлік консультация емес. Мәміленің құқықтық нысанын заңгермен келісіңіз.')}</p></div>`;
+ return `<div class="grid2"><div class="stack"><div class="card pale">${coSel}${ver}</div>${form}</div><div class="stack"><h2>${L('Мои задачи','Менің тапсырмаларым')}</h2>${mine.slice().reverse().map(t=>panel(t,'emp')).join('')||`<div class="card empty">${L('Пока нет задач','Әзірге тапсырма жоқ')}</div>`}${notes('emp')}</div></div>`}
+
+function vStu(){const sr=S.sreg??'0';const blocked=!S.generalConsent||S.pause;
+ const open=tasks.filter(t=>t.status==='open'&&(sr==='all'||creg(t)===+sr));
+ const mine=tasks.filter(t=>t.worker===child.n||(t.status==='open'&&t.apps.some(a=>a.me)));
+ const prof=hist.filter(h=>h.stu===child.n).concat(tasks.filter(t=>t.worker===child.n&&t.reviewed));
+ return `<div class="grid2"><div class="stack"><div class="card pale who"><div class="av">АС</div><div><b>${child.n}, ${child.age}</b> · ${esc(rn(child.reg))}<div class="meta">${S.generalConsent?`<span class="pill v">✓ ${L('Общее согласие родителя подписано','Ата-ананың жалпы келісімі қол қойылған')}</span>`:`<span class="pill r">${L('Родитель отозвал согласие — отклики недоступны','Ата-ана келісімді қайтарды — өтінім жабық')}</span>`}<span class="pill${S.stuStrikes?' r':''}">${L('Срывы','Бұзулар')}: ${S.stuStrikes} / 2</span></div></div></div>
+ <h2>${L('Открытые задачи','Ашық тапсырмалар')}</h2><label for="sreg">${L('Регион','Өңір')}</label><select id="sreg"><option value="all">${L('Все регионы','Барлық өңірлер')}</option>${REG.map((g,i)=>`<option value="${i}"${String(i)===sr?' selected':''}>${rn(i)}</option>`).join('')}</select>
+ ${sr==='all'?'':''}${open.map(t=>{const ap=t.apps.some(a=>a.me);return `<div class="card">${taskHead(t)}<p class="meta" style="margin-top:8px">${esc(t.desc||'')}</p>${ap?`<span class="pill v">✓ ${L('Вы откликнулись — ждите решения компании','Өтінім жібердіңіз — компания шешімін күтіңіз')}</span>`:`<label for="am${t.id}">${L('Пара слов о себе','Өзіңіз туралы бірер сөз')}</label><input id="am${t.id}" value="${L('Хочу попробовать, есть примеры работ','Байқап көргім келеді, жұмыс үлгілері бар')}"><div class="acts">${act('apply',t.id,L('Откликнуться','Өтінім беру'),blocked?L('Недоступно: нет согласия родителя или пауза за срывы.','Қолжетімсіз: ата-ана келісімі жоқ немесе үзіліс.'):L('Компания увидит имя, возраст, город, рейтинг и отзывы. Телефон, школа и ИИН скрыты.','Компания атыңызды, жасыңызды, қалаңызды, рейтинг пен пікірлерді көреді. Телефон, мектеп, ЖСН жасырылған.'),'',blocked||(t.age===16&&child.age<16))}</div>${t.age===16&&child.age<16?`<p class="warn">${L('Задача для 16+','Тапсырма 16+ үшін')}</p>`:''}`}</div>`}).join('')||`<div class="card empty">${L('В этом регионе пока нет задач','Бұл өңірде әзірге тапсырма жоқ')}</div>`}</div>
+ <div class="stack"><h2>${L('Мои задачи','Менің тапсырмаларым')}</h2>${mine.filter(t=>t.status!=='open').reverse().map(t=>panel(t,'stu')).join('')||`<div class="card empty">${L('Откликнитесь на задачу слева','Сол жақтағы тапсырмаға өтінім беріңіз')}</div>`}
+ ${notes('stu')}<div class="card"><h3>${L('Профиль: верифицированные отзывы','Профиль: расталған пікірлер')}</h3>${prof.map(h=>`<p><b>${esc(h.title||'')}</b> ★ ${h.rating} · «${esc(h.review)}» <span class="pill v">✓ ${esc(cn(h))}</span></p>`).join('')}</div></div></div>`}
+
+function vPar(){const act1=tasks.filter(t=>t.worker===child.n&&!['open','moderation'].includes(t.status));
+ const paid=act1.filter(t=>t.status==='done').reduce((a,t)=>a+t.pay,0)+(S.partPaid||0);
+ return `<div class="grid2"><div class="stack"><div class="card pale who"><div class="av">СС</div><div><b>${child.parent}</b> · ${L('родитель','ата-анасы')} ${child.n}<div class="meta">${L('Вход через eGov, номер подтверждён по SMS','eGov арқылы кіру, нөмір SMS арқылы расталған')}</div></div></div>
+ <div class="card"><h3>${L('Общее согласие на участие','Қатысуға жалпы келісім')}</h3><p>${S.generalConsent?`<span class="pill v">✓ ${L('Действует с 2 сентября 2026, подписано в eGov Mobile','2026 жылғы 2 қыркүйектен бастап, eGov Mobile-да қол қойылған')}</span>`:`<span class="pill r">${L('Отозвано','Қайтарылды')}</span>`}</p><p class="meta">${L('Даёт ребёнку право откликаться. Каждую конкретную задачу вы всё равно подписываете отдельно.','Балаға өтінім беру құқығын береді. Әр нақты тапсырмаға бәрібір бөлек қол қоясыз.')}</p>
+ <div class="acts">${S.generalConsent?act('revoke','0',L('Отозвать согласие','Келісімді қайтару'),L('Отклики закроются, задачи в работе остановятся. За отмеченные часы компания заплатит, остаток вернётся ей.','Өтінімдер жабылады, орындалып жатқан тапсырмалар тоқтайды. Белгіленген сағаттар төленеді, қалғаны компанияға қайтады.'),'red'):act('regrant','0',L('Подписать снова через eGov','eGov арқылы қайта қол қою'),L('Ребёнок снова сможет откликаться.','Бала қайтадан өтінім бере алады.'))}${act('erase','0',L('Удалить данные ребёнка','Бала деректерін жою'),L('Удалим профиль и переписку в течение 30 дней. Подписанные согласия храним, пока этого требует закон.','Профиль мен хат алмасуды 30 күнде жоямыз. Қол қойылған келісімдерді заң талап еткенше сақтаймыз.'),'ghost')}</div></div>
+ <div class="card"><h3>${L('Выплаты','Төлемдер')}</h3><p class="big" style="font-size:40px">${paid?money(paid):'0 ₸'}</p><p class="meta">${L('на карту','картаға')} ${child.card}</p></div>${notes('par')}</div>
+ <div class="stack"><h2>${L('Задачи ребёнка','Баланың тапсырмалары')}</h2>${act1.slice().reverse().map(t=>panel(t,'par')).join('')||`<div class="card empty">${L('Когда компания выберет ребёнка, здесь появится документ на подпись','Компания баланы таңдағанда, мұнда қол қоюға құжат шығады')}</div>`}</div></div>`}
+
+function vMod(){const q=tasks.filter(t=>t.status==='moderation'),d=tasks.filter(t=>['dispute','frozen'].includes(t.status)),fl=tasks.filter(t=>t.chat.some(m=>m.flag));
+ const modCard=t=>`<div class="card">${taskHead(t)}<p class="meta" style="margin-top:8px">${esc(t.desc)}</p><p>${[t.hours<=15?'✓ '+L('часы в норме','сағат нормада'):'✗',t.hours/t.weeks/5<=lim(t)?'✓ '+L('дневной лимит соблюдён','күндік шек сақталған'):'✗ '+L('превышен дневной лимит','күндік шек асты'),'✓ '+L('чек-лист ТК отмечен','ЕК тізімі белгіленген'),'✓ '+L('компания верифицирована','компания расталған')].map(x=>`<span class="pill ${x[0]==='✓'?'v':'r'}">${x}</span>`).join('')}</p>
+ <label for="mr${t.id}">${L('Причина возврата','Қайтару себебі')}</label><select id="mr${t.id}"><option>${L('Неясные критерии приёмки','Қабылдау критерийлері түсініксіз')}</option><option>${L('Объём не соответствует часам','Көлем сағатқа сай емес')}</option><option>${L('Работа не подходит несовершеннолетним','Жұмыс кәмелетке толмағандарға жарамайды')}</option></select>
+ <div class="acts">${act('approve',t.id,L('Одобрить','Мақұлдау'),L('Задача появится в ленте школьников своего региона.','Тапсырма өз өңіріндегі оқушылар лентасында шығады.'),'gold')}${act('reject',t.id,L('Вернуть компании','Компанияға қайтару'),L('Компания получит причину и сможет исправить.','Компания себебін алып, түзете алады.'),'alt')}</div></div>`;
+ const dCard=t=>`<div class="card">${taskHead(t)}${stepper(t)}<p><b>${t.status==='dispute'?L('Спор компании','Компания дауы'):L('Жалоба','Шағым')}:</b> ${esc(t.claim||'—')}</p>${chat(t,'mod')}<div class="acts">${t.status==='dispute'?act('resStu',t.id,L('Работа соответствует — выплатить','Жұмыс сай — төлеу'),L('Деньги уйдут родителю, задача завершится. Компания сможет оставить отзыв.','Ақша ата-анаға түседі, тапсырма аяқталады. Компания пікір қалдыра алады.'),'gold')+act('resCo',t.id,L('Не соответствует — вернуть деньги','Сай емес — ақшаны қайтару'),L('Компании вернётся оплата за вычетом отмеченных часов. Школьнику — без штрафа.','Компанияға белгіленген сағаттардан басқа төлем қайтады. Оқушыға айыппұл жоқ.'),'alt'):act('unfreeze',t.id,L('Жалоба не подтвердилась — продолжить','Шағым расталмады — жалғастыру'),L('Задача вернётся в работу, срок продлится на время заморозки.','Тапсырма жұмысқа оралады, мерзім тоқтатылған уақытқа ұзарады.'),'alt')+act('ban',t.id,L('Подтвердить нарушение','Бұзушылықты растау'),L('Задача закрывается, за часы платим, компании — нарушение. 3 нарушения — блокировка.','Тапсырма жабылады, сағаттар төленеді, компанияға — бұзушылық. 3 бұзушылық — бұғаттау.'),'red')}</div></div>`;
+ return `<div class="grid2"><div class="stack"><h2>${L('Очередь модерации','Модерация кезегі')} (${q.length})</h2>${q.map(modCard).join('')||`<div class="card empty">${L('Очередь пуста','Кезек бос')}</div>`}
+ ${S.newCo?.step==='check'?`<div class="card"><b>${L('Новая компания','Жаңа компания')}: ${esc(S.newCo.name)}</b> · ${esc(S.newCo.bin)}<p class="meta">${L('Автопроверка по реестру пройдена; оферта ещё не подписана.','Тізілім бойынша автотексеру өтті; оферта әлі қол қойылмаған.')}</p></div>`:''}</div>
+ <div class="stack"><h2>${L('Споры и жалобы','Даулар мен шағымдар')} (${d.length})</h2>${d.map(dCard).join('')||`<div class="card empty">${L('Нет открытых споров','Ашық дау жоқ')}</div>`}
+ <div class="card"><h3>${L('Сработал фильтр контактов','Байланыс сүзгісі іске қосылды')}</h3>${fl.map(t=>`<p>${esc(ttl(t))}: ${t.chat.filter(m=>m.flag).length} ${L('сообщ.','хабар.')}</p>`).join('')||`<p class="meta">—</p>`}</div>${notes('mod')}</div></div>`}
+
+function vHow(){const steps=[
+ ['Компания проходит проверку','Компания тексеруден өтеді','БИН/ИИН сверяется с госреестром, представитель подписывает оферту ЭЦП или через eGov QR. Без этого публиковать нельзя.','БСН/ЖСН мемлекеттік тізіліммен салыстырылады, өкіл офертаға ЭЦҚ немесе eGov QR арқылы қол қояды. Онсыз жариялауға болмайды.'],
+ ['Родитель один раз активирует аккаунт ребёнка','Ата-ана баланың аккаунтын бір рет белсендіреді','Школьник указывает номер родителя, тот получает SMS, входит через eGov и подписывает общее согласие на участие и обработку данных.','Оқушы ата-ана нөмірін көрсетеді, ол SMS алып, eGov арқылы кіреді және қатысуға әрі деректерді өңдеуге жалпы келісімге қол қояды.'],
+ ['Задача проходит модерацию','Тапсырма модерациядан өтеді','Автопроверка часов и чек-листа ТК плюс ручная проверка за 24 ч. Неподходящую задачу возвращают с причиной.','Сағат пен ЕК тізімін автотексеру және 24 сағ ішінде қолмен тексеру. Жарамсыз тапсырма себебімен қайтарылады.'],
+ ['Школьник откликается, компания выбирает','Оқушы өтінім береді, компания таңдайды','Компания видит только имя, возраст, город, рейтинг и отзывы. При выборе оплата резервируется на платформе (безопасная сделка).','Компания тек аты, жасы, қаласы, рейтинг пен пікірлерді көреді. Таңдағанда төлем платформада резервтеледі (қауіпсіз мәміле).'],
+ ['Родитель подписывает согласие на эту задачу','Ата-ана осы тапсырмаға келісімге қол қояды','SMS со ссылкой, документ с компанией, часами, адресом и оплатой, подпись в eGov Mobile. 48 ч на решение, иначе деньги возвращаются компании.','Сілтемесі бар SMS, компания, сағат, мекенжай және төлем көрсетілген құжат, eGov Mobile-да қол қою. Шешімге 48 сағ, әйтпесе ақша компанияға қайтады.'],
+ ['Работа и общение — только в приложении','Жұмыс пен байланыс — тек қосымшада','Чат открывается после подписи; родитель и модератор его видят, контакты скрываются. Часы отмечаются с дневным лимитом.','Чат қол қойылғаннан кейін ашылады; ата-ана мен модератор көреді, байланыстар жасырылады. Сағат күндік шекпен белгіленеді.'],
+ ['Приёмка за 3 дня','3 күнде қабылдау','Принять, вернуть на доработку (до 2 раз) или открыть спор. Молчание 3 дня = автоприёмка. Деньги уходят на карту родителя.','Қабылдау, пысықтауға қайтару (2 ретке дейін) немесе дау ашу. 3 күн үнсіздік = автоқабылдау. Ақша ата-ана картасына түседі.'],
+ ['Отзыв и приглашение','Пікір және шақыру','Верифицированный отзыв в профиль и решение: повторная задача, стажировка или без приглашения. Это и есть главная метрика.','Профильге расталған пікір және шешім: қайта тапсырма, тағылымдама немесе шақырусыз. Бұл — басты метрика.']];
+ const see=[['Имя и первая буква фамилии','Аты және тегінің бірінші әрпі',1,1,1],['Возраст, город','Жасы, қаласы',1,1,1],['Рейтинг и отзывы','Рейтинг пен пікірлер',1,1,1],['Школа и класс','Мектеп пен сынып',0,1,1],['Телефон школьника','Оқушы телефоны',0,1,1],['Телефон родителя','Ата-ана телефоны',0,1,1],['ИИН ребёнка и родителя','Бала мен ата-ана ЖСН',0,1,'1*'],['Переписка по задаче','Тапсырма бойынша хат алмасу',1,1,1],['Подписанные документы (PDF)','Қол қойылған құжаттар (PDF)',1,1,1],['Карта для выплаты','Төлем картасы',0,1,0]];
+ const rules=[['Компания не приняла работу за 3 дня','Компания жұмысты 3 күнде қабылдамады','Автоприёмка и выплата','Автоқабылдау және төлем'],['Родитель не подписал за 48 ч','Ата-ана 48 сағатта қол қоймады','Отбор отменяется, деньги компании возвращаются, задача снова открыта','Таңдау жойылады, ақша қайтады, тапсырма қайта ашылады'],['Компания просит контакты или встречу вне адреса','Компания байланыс немесе мекенжайдан тыс кездесу сұрайды','Сообщение скрывается, модератор получает сигнал; при подтверждении — нарушение','Хабарлама жасырылады, модераторға сигнал; расталса — бұзушылық'],['3 нарушения у компании','Компанияда 3 бұзушылық','Блокировка аккаунта и БИН','Аккаунт пен БСН бұғатталады'],['Школьник отказался до начала работы','Оқушы жұмыс басталғанға дейін бас тартты','Без штрафа','Айыппұлсыз'],['Школьник сорвал срок или бросил после начала','Оқушы мерзімді бұзды немесе бастағаннан кейін тастады','Оплата за отмеченные часы, отметка о срыве; 2 срыва — пауза 30 дней','Белгіленген сағаттарға төлем, бұзу белгісі; 2 бұзу — 30 күн үзіліс'],['Жалоба школьника или родителя','Оқушы немесе ата-ана шағымы','Задача и деньги замораживаются, модератор звонит родителю за 24 ч','Тапсырма мен ақша тоқтатылады, модератор 24 сағ ішінде ата-анаға қоңырау шалады'],['Спор о качестве','Сапа туралы дау','Модератор решает за 2 рабочих дня по критериям приёмки из описания','Модератор 2 жұмыс күнінде сипаттамадағы қабылдау критерийлері бойынша шешеді'],['Отзыв согласия родителем','Ата-ана келісімді қайтарды','Работа останавливается, часы оплачиваются, остаток — компании','Жұмыс тоқтайды, сағаттар төленеді, қалғаны компанияға']];
+ const pd=[['Согласие на обработку данных ребёнка даёт законный представитель, в письменной или электронной форме, с объёмом и сроком (ст. 7, 8 Закона РК «О персональных данных и их защите»).','Бала деректерін өңдеуге келісімді заңды өкіл жазбаша немесе электрондық түрде, көлемі мен мерзімін көрсетіп береді («Дербес деректер және оларды қорғау туралы» ҚР Заңы, 7, 8-баптар).'],['База данных хранится на серверах в Казахстане (ст. 12).','Деректер базасы Қазақстандағы серверлерде сақталады (12-бап).'],['Родитель может отозвать согласие и запросить удаление в приложении (ст. 24).','Ата-ана келісімді қайтарып, қосымшада жоюды сұрай алады (24-бап).'],['При утечке платформа уведомляет уполномоченный орган и пользователей (ст. 25).','Деректер ағып кетсе, платформа уәкілетті органға және пайдаланушыларға хабарлайды (25-бап).'],['Компания получает минимум данных; ИИН видит только платформа (* — модератор по запросу при споре, с записью в журнал доступа).','Компания ең аз деректі алады; ЖСН-ді тек платформа көреді (* — модератор дау кезінде сұрау бойынша, қол жеткізу журналына жазылады).']];
+ const open=[['Правовая форма: трудовой договор (нужен медосмотр, ст. 31 ТК) или договор оказания услуг с участием законного представителя.','Құқықтық нысаны: еңбек шарты (медициналық тексеру керек, ЕК 31-бап) немесе заңды өкіл қатысатын қызмет көрсету шарты.'],['Налоги с выплат несовершеннолетним и кто их удерживает.','Кәмелетке толмағандарға төлемдерден салық және оны кім ұстайды.'],['Подключение подписи через eGov QR — через аккредитованного провайдера ЭЦП.','eGov QR арқылы қол қоюды қосу — аккредиттелген ЭЦҚ провайдері арқылы.'],['Платёжный партнёр для безопасной сделки и выплат на детские карты.','Қауіпсіз мәміле мен балалар картасына төлем үшін төлем серіктесі.']];
+ return `<div class="grid2"><div class="card"><h2>${L('Путь задачи: кто что делает','Тапсырма жолы: кім не істейді')}</h2><div class="flow">${steps.map(s=>`<div><div><b>${L(s[0],s[1])}</b><small>${L(s[2],s[3])}</small></div></div>`).join('')}</div></div>
+ <div class="stack"><div class="card"><h2>${L('Кто какие данные видит','Кім қандай деректі көреді')}</h2><div class="scroll"><table class="stack2"><thead><tr><th>${L('Данные','Деректер')}</th><th>${L('Компания','Компания')}</th><th>${L('Родитель','Ата-ана')}</th><th>${L('Модератор','Модератор')}</th></tr></thead><tbody>${see.map(r=>`<tr><td>${L(r[0],r[1])}</td>${r.slice(2).map((v,i)=>`<td data-l="${[L('Компания','Компания'),L('Родитель','Ата-ана'),L('Модератор','Модератор')][i]}" class="${v?'y':'n'}">${v==='1*'?L('по запросу*','сұрау бойынша*'):v?L('да','иә'):L('нет','жоқ')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="card pale"><h3>${L('Персональные данные','Дербес деректер')}</h3><ul>${pd.map(p=>`<li>${L(p[0],p[1])}</li>`).join('')}</ul></div></div></div>
+ <div class="card" style="margin-top:22px"><h2>${L('Ситуации и последствия','Жағдайлар мен салдарлар')}</h2><div class="scroll"><table class="stack2"><thead><tr><th>${L('Ситуация','Жағдай')}</th><th>${L('Что происходит','Не болады')}</th></tr></thead><tbody>${rules.map(r=>`<tr><td data-l="${L('Ситуация','Жағдай')}">${L(r[0],r[1])}</td><td data-l="${L('Итог','Нәтиже')}">${L(r[2],r[3])}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card pale" style="margin-top:22px"><h3>${L('Что проверить со специалистами до запуска','Іске қосар алдында мамандармен тексеру керек')}</h3><ul>${open.map(p=>`<li>${L(p[0],p[1])}</li>`).join('')}</ul><p class="note"><a href="https://www.gov.kz/memleket/entities/zhetysu-lab/press/news/details/1262355?lang=ru">gov.kz — ${L('трудовые права несовершеннолетних','кәмелетке толмағандардың еңбек құқықтары')}</a> · <a href="https://adilet.zan.kz/rus/docs/Z1300000094">${L('Закон о персональных данных','Дербес деректер туралы заң')}</a> · <a href="https://adilet.zan.kz/rus/docs/K1500000414">${L('Трудовой кодекс РК','ҚР Еңбек кодексі')}</a> · <a href="https://egov.kz/cms/ru/news/egov_qr">eGov QR</a></p></div>`}
+
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function allDone(){return hist.concat(tasks.filter(t=>t.reviewed).map(t=>({co:t.co,coN:t.coN,reg:creg(t),tpl:t.tpl,hours:t.hours,stu:t.worker,rating:t.rating,invite:t.invite,month:3})))}
+function bars(rows,hi){return `<div class="bars">${rows.map(([l,v,s,max])=>`<div class="br"><span>${esc(l)}</span><div class="t"><div class="${hi?'h':''}" style="width:${max?v/max*100:v}%"></div></div><b>${s}</b></div>`).join('')}</div>`}
+function vDash(){const dr=S.dreg??'all',A=allDone(),R=A.filter(x=>dr==='all'||x.reg===+dr),I=R.filter(x=>x.invite!=='none'),LT=tasks.filter(t=>dr==='all'||creg(t)===+dr);
+ const grp=(keys,f,lab,src=R)=>keys.map(k=>{const a=src.filter(x=>f(x)===k),b=a.filter(x=>x.invite!=='none');const v=pct(b.length,a.length);return a.length?[lab(k),v,v+'% · '+a.length]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]);
+ const avg=num(R.reduce((a,x)=>a+x.rating,0)/(R.length||1));
+ const fun=[[L('Опубликовано','Жарияланды'),R.length+LT.filter(t=>t.status!=='moderation').length],[L('Согласие подписано','Келісім қол қойылды'),R.length+LT.filter(t=>['work','review','done'].includes(t.status)).length],[L('Принято','Қабылданды'),R.length+LT.filter(t=>t.status==='done'&&!t.reviewed).length],[L('С отзывом','Пікірімен'),R.length],[L('С приглашением','Шақыруымен'),I.length]];
+ return `<div style="max-width:320px;margin-bottom:16px"><label for="dreg">${L('Регион','Өңір')}</label><select id="dreg"><option value="all">${L('Все регионы','Барлық өңірлер')}</option>${REG.map((g,i)=>`<option value="${i}"${String(i)===dr?' selected':''}>${rn(i)}</option>`).join('')}</select></div>
+ <div class="grid2"><div class="card"><h3>${L('Доля пробных задач, после которых пригласили школьника','Оқушы шақырылған сынақ тапсырмаларының үлесі')}</h3><div class="big">${pct(I.length,R.length)}%</div><p>${I.length} ${L('из','/')} ${R.length} · ${L('повторная задача','қайта тапсырма')}: ${I.filter(x=>x.invite==='repeat').length} · ${L('стажировка','тағылымдама')}: ${I.filter(x=>x.invite==='intern').length}</p>
+ <div class="stats">${[[new Set(R.map(cn)).size,L('Компаний','Компаниялар')],[new Set(R.map(x=>x.stu)).size,L('Школьников','Оқушылар')],[avg,L('Средняя оценка','Орташа баға')],[R.reduce((a,x)=>a+x.hours,0),L('Часов практики','Тәжірибе сағаттары')]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>${L('Воронка','Воронка')}</h3>${bars(fun.map(f=>[f[0],f[1],f[1],fun[0][1]]))}<h3 style="margin-top:20px">${L('Доля приглашений по месяцам','Айлар бойынша шақыру үлесі')}</h3>${bars([0,1,2,3].map(m=>{const a=R.filter(x=>x.month===m),v=pct(a.filter(x=>x.invite!=='none').length,a.length);return[L(['Сентябрь','Октябрь','Ноябрь','Декабрь'][m],['Қыркүйек','Қазан','Қараша','Желтоқсан'][m]),v,v+'%']}),true)}</div></div>
+ <div class="grid2" style="margin-top:22px"><div class="card"><h3>${L('По типам задач','Тапсырма түрлері бойынша')}</h3>${bars(grp(TPL.map(x=>x.id),x=>x.tpl,k=>tn(tplOf(k))))}<h3 style="margin-top:20px">${L('По регионам','Өңірлер бойынша')}</h3>${bars(grp(REG.map((g,i)=>i),x=>x.reg,rn,A))}</div><div class="card"><h3>${L('По компаниям, топ-8','Компаниялар бойынша, топ-8')}</h3>${bars(grp([...new Set(R.map(cn))],cn,k=>k).slice(0,8))}</div></div>
+ <p class="note">${L('Демо-данные, компании вымышленные. Действия в прототипе сразу меняют цифры.','Демо-деректер, компаниялар ойдан алынған. Прототиптегі әрекеттер сандарды бірден өзгертеді.')}</p>`}
+
+function vPitch(){const P=[[['Проблема','Мәселе'],[['Малому бизнесу в регионах не хватает рук на digital-задачи: афиши, таблицы, соцсети, казахский контент.','Өңірлердегі шағын бизнеске digital-тапсырмаларға адам жетпейді.'],['Нанять школьника страшно: бумаги, нормы ТК, ответственность, качество.','Оқушыны жалдау қорқынышты: құжат, ЕК нормалары, жауапкершілік, сапа.'],['У школьников нет входа: ни опыта, ни рекомендаций.','Оқушыларда кіру жолы жоқ: тәжірибе де, ұсыныс та жоқ.']]],
+ [['Решение','Шешім'],[['Задачи на 5–15 часов из шаблонов или свои, с проверкой норм ТК РК и модерацией.','Үлгіден немесе өзіңіз құрған 5–15 сағаттық тапсырмалар, ЕК нормаларын тексеру және модерация.'],['Родитель подписывает согласие в eGov, оплата через безопасную сделку, общение в чате под присмотром.','Ата-ана eGov-та келісімге қол қояды, төлем қауіпсіз мәміле арқылы, байланыс бақыланатын чатта.'],['Компания проверена по БИН, отзыв верифицирован, следующий шаг — приглашение.','Компания БСН бойынша тексерілген, пікір расталған, келесі қадам — шақыру.']]],
+ [['Метрика','Метрика'],[['Доля пробных задач, после которых работодатель пригласил школьника на повторную задачу или стажировку.','Жұмыс беруші оқушыны қайта тапсырмаға немесе тағылымдамаға шақырған сынақ тапсырмаларының үлесі.'],['Это доказательство доверия бизнеса, а не просмотров.','Бұл қаралым емес, бизнес сенімінің дәлелі.'],['Цель пилота — 40% за 3 месяца (пример, уточнить).','Пилот мақсаты — 3 айда 40% (мысал, нақтылау керек).']]],
+ [['Почему это безопасно','Неге бұл қауіпсіз'],[['Без подписи родителя работа не начинается.','Ата-ана қолынсыз жұмыс басталмайды.'],['Контакты скрыты, чат видят родитель и модератор.','Байланыстар жасырылған, чатты ата-ана мен модератор көреді.'],['Деньги заморожены до приёмки, споры решает модератор, данные хранятся в Казахстане.','Ақша қабылдағанға дейін тоқтатылған, дауды модератор шешеді, деректер Қазақстанда сақталады.']]]];
+ return `<h2>${L('Питч за 60 секунд','60 секундтық питч')}</h2><div class="pitch">${P.map(([h,l])=>`<div class="card"><h3>${L(h[0],h[1])}</h3><ul>${l.map(s=>`<li>${L(s[0],s[1])}</li>`).join('')}</ul></div>`).join('')}</div>`}
+
+/* ---------- employer form live calc ---------- */
+function emp(){if(S.view!=='emp'||!$('f-h'))return;const h=+$('f-h').value,w=+$('f-w').value,a=+$('f-age').value,lm=a<16?2.5:3.5;$('f-hv').textContent=h;
+ const wk=h/w,d=wk/5,over=d>lm||wk>(a<16?24:36);
+ $('load').className=over?'warn':'okt';$('load').textContent=L(`≈ ${num(wk)} ч в неделю, ≈ ${num(d)} ч в день при 5 днях. Лимит в учебный день: ${num(lm)} ч.`,`≈ аптасына ${num(wk)} сағ, 5 күнде күніне ≈ ${num(d)} сағ. Оқу күніндегі шек: ${num(lm)} сағ.`)+(over?' '+L('Увеличьте срок или уменьшите часы.','Мерзімді ұзартыңыз немесе сағатты азайтыңыз.'):'');
+ $('c2').disabled=over;if(over)$('c2').checked=false;
+ const n=[...document.querySelectorAll('.law input')].filter(c=>c.checked).length;$('lawM').style.width=(n/7*100)+'%';}
+
+/* ---------- actions ---------- */
+const T=id=>tasks.find(t=>t.id===+id);
+const sys=(t,ru,kz)=>t.chat.push({from:'sys',ru,kz,at:now});
+const MASK=/(\+?\d[\d\s\-()]{8,}\d|@[\w.]{3,}|wa\.me\S*|t\.me\S*|instagram\S*|whats\s?app|ватсап|телеграм\S*|telegram|инстаграм\S*)/gi;
+const A={
+ tpl:id=>{S.sel=tplOf(id)},
+ bin:()=>{const n=S.newCo;n.name=$('nc-n').value.trim();n.bin=$('nc-b').value.trim();n.reg=+$('nc-r').value;if(!n.name||!/^\d{12}$/.test(n.bin))return toast(L('Нужны название и 12 цифр БИН/ИИН','Атауы мен 12 сандық БСН/ЖСН керек'));n.step='check';ev(['emp'],`БИН ${n.bin} найден в реестре: действующий. Осталось подписать оферту.`,`${n.bin} БСН тізілімде табылды: жұмыс істейді. Офертаға қол қою қалды.`);ev(['mod'],`Новая компания на проверке: ${n.name}`,`Тексерудегі жаңа компания: ${n.name}`)},
+ offer:()=>{S.newCo.step='ok';ev(['emp'],'Оферта подписана через eGov QR. Компания верифицирована.','Оферта eGov QR арқылы қол қойылды. Компания расталды.');toast(L('Компания верифицирована','Компания расталды'))},
+ publish:()=>{const n=[...document.querySelectorAll('.law input')].filter(c=>c.checked).length;if(n<7)return toast(L('Отметьте все пункты чек-листа','Тізімнің барлық тармағын белгілеңіз'));const ti=$('f-title').value.trim(),de=$('f-desc').value.trim();if(!ti||de.length<20)return toast(L('Опишите задачу и критерии приёмки','Тапсырма мен қабылдау критерийлерін сипаттаңыз'));
+  const me=S.me,t=mk({co:me>=0?me:0,coN:me<0?S.newCo.name:'',bin:me<0?S.newCo.bin:'',reg:me<0?S.newCo.reg:CO[me][1],tpl:S.sel.id,title:ti,desc:de,hours:+$('f-h').value,weeks:+$('f-w').value,age:+$('f-age').value,pay:+$('f-pay').value,status:'moderation',deadline:now+24*H});tasks.push(t);
+  ev(['emp'],'Задача отправлена на модерацию.','Тапсырма модерацияға жіберілді.',ti);ev(['mod'],'Новая задача на модерации.','Модерацияда жаңа тапсырма.',ti);toast(L('Отправлено на модерацию — откройте вкладку «Модератор»','Модерацияға жіберілді — «Модератор» қойындысын ашыңыз'))},
+ approve:id=>{const t=T(id);t.status='open';ev(['emp'],'Задача одобрена и видна школьникам.','Тапсырма мақұлданды, оқушыларға көрінеді.',t.title);ev(['stu'],`Новая задача в вашем регионе: ${t.title}`,`Өңіріңізде жаңа тапсырма: ${t.title}`);
+  if(!t.apps.length)t.apps.push({n:'Айгерим С.',age:15,reg:creg(t),rating:5,done:1,msg:'Хочу попробовать, есть примеры работ.',me:true,auto:true},{n:'Тимур Б.',age:16,reg:creg(t),rating:4.4,done:2,msg:'Свободен после 15:00, сделаю в срок.'})},
+ reject:id=>{const t=T(id);t.status='rejected';t.reason=$('mr'+id).value;ev(['emp'],`Задача возвращена: ${t.reason}`,`Тапсырма қайтарылды: ${t.reason}`,t.title)},
+ resubmit:id=>{const t=T(id);t.status='moderation';t.deadline=now+24*H;ev(['mod'],'Задача отправлена повторно.','Тапсырма қайта жіберілді.',t.title)},
+ withdraw:id=>{const t=T(id);t.status='cancelled';t.cancelNote=L('Снята компанией.','Компания алып тастады.');ev(['stu'],'Задача снята компанией.','Тапсырманы компания алып тастады.',t.title)},
+ apply:id=>{const t=T(id);t.apps.unshift({n:child.n,age:child.age,reg:child.reg,rating:5,done:1,msg:$('am'+id).value,me:true});ev(['emp'],`Новый отклик: ${child.n}, ${child.age}`,`Жаңа өтінім: ${child.n}, ${child.age}`,t.title);toast(L('Отклик отправлен — компания его видит','Өтінім жіберілді — компания көреді'))},
+ pick:v=>{const [id,i]=v.split(':'),t=T(id),p=t.apps[+i];t.worker=p.n;t.status='consent';t.deadline=now+48*H;t.payment=t.pay?'held':'none';
+  ev(['emp'],t.pay?`Оплата ${money(t.pay)} зарезервирована. Ждём согласие родителя до ${fmt(t.deadline)}.`:`Ждём согласие родителя до ${fmt(t.deadline)}.`,t.pay?`${money(t.pay)} төлем резервтелді. Ата-ана келісімін ${fmt(t.deadline)} дейін күтеміз.`:`Ата-ана келісімін ${fmt(t.deadline)} дейін күтеміз.`,t.title);
+  if(p.n===child.n){ev(['stu'],'Вас выбрали! Родителю отправлено SMS для подписи.','Сізді таңдады! Ата-анаға қол қоюға SMS жіберілді.',t.title);ev(['par'],`SMS: ${child.n} выбрали для задачи «${t.title}». Подпишите согласие в Qadam до ${fmt(t.deadline)}.`,`SMS: ${child.n} «${t.title}» тапсырмасына таңдалды. Qadam-да келісімге ${fmt(t.deadline)} дейін қол қойыңыз.`,t.title)}
+  else toast(L('Выбран другой школьник. Для полного сценария выберите Айгерим С.','Басқа оқушы таңдалды. Толық сценарий үшін Айгерим С. таңдаңыз.'));
+  if(p.n!==child.n&&t.apps.some(a=>a.me))ev(['stu'],'Компания выбрала другого исполнителя. Спасибо за отклик!','Компания басқа орындаушыны таңдады. Өтініміңізге рахмет!',t.title)},
+ expire:id=>{const t=T(id);now=t.deadline+H;t.status='open';t.apps=t.apps.filter(a=>a.n!==t.worker);t.worker=null;t.payment='none';ev(['emp'],'Родитель не подписал за 48 ч. Оплата возвращена, выберите другого исполнителя.','Ата-ана 48 сағатта қол қоймады. Төлем қайтарылды, басқа орындаушыны таңдаңыз.',t.title);ev(['stu','par'],'Срок согласия истёк, задача отдана другим кандидатам.','Келісім мерзімі өтті, тапсырма басқа үміткерлерге берілді.',t.title)},
+ sign:id=>{const t=T(id);t.status='work';t.started=now;t.deadline=now+t.weeks*7*24*H;sys(t,'Родитель подписал согласие в eGov Mobile. Чат открыт. Обмен контактами запрещён.','Ата-ана eGov Mobile-да келісімге қол қойды. Чат ашық. Байланыс алмасуға тыйым салынған.');
+  t.chat.push({from:'emp',text:L('Здравствуйте! Пришлю логотип и фото зала сюда. Вопросы — пишите в чат.','Сәлеметсіз бе! Логотип пен зал суреттерін осында жіберем. Сұрақтарды чатқа жазыңыз.'),at:now});
+  ev(['par','emp','stu'],'Согласие подписано. PDF в разделе «Документы». Работа началась.','Келісімге қол қойылды. PDF «Құжаттар» бөлімінде. Жұмыс басталды.',t.title);toast(L('Подписано — теперь вкладка «Школьник»','Қол қойылды — енді «Оқушы» қойындысы'))},
+ decline:id=>{const t=T(id);t.status='open';t.apps=t.apps.filter(a=>a.n!==t.worker);t.worker=null;t.payment='none';ev(['emp'],'Родитель отказал. Оплата возвращена, выберите другого исполнителя.','Ата-ана бас тартты. Төлем қайтарылды, басқа орындаушыны таңдаңыз.',t.title);ev(['stu'],'Родитель не дал согласие на эту задачу.','Ата-ана бұл тапсырмаға келісім бермеді.',t.title)},
+ send:(id,el)=>{const t=T(id),role=el.dataset.r,inp=$('ci'+id+'-'+role),v=inp.value.trim();if(!v)return;const masked=v.replace(MASK,L('[скрыто платформой]','[платформа жасырды]'));const flag=masked!==v;
+  t.chat.push({from:role,text:masked,at:now,flag});if(flag){sys(t,'Контакты скрыты. Модератор получил уведомление.','Байланыстар жасырылды. Модераторға хабарлама кетті.');ev(['mod'],`Фильтр контактов сработал в чате (${ROLE[role][0]}).`,`Чатта байланыс сүзгісі іске қосылды (${ROLE[role][1]}).`,t.title);toast(L('Контакты в чате запрещены — сообщение скрыто','Чатта байланыс алмасуға тыйым — хабарлама жасырылды'))}
+  if(role==='stu'&&!flag)setTimeout(()=>{},0)},
+ log:id=>{const t=T(id),v=+$('hl'+id).value,lm=lim(t);if(!(v>0))return;if(v>lm)return toast(L(`В учебный день можно не больше ${num(lm)} ч`,`Оқу күнінде ${num(lm)} сағаттан артық болмайды`));if(t.logged+v>t.hours)return toast(L('Это больше объёма задачи — обсудите в чате','Бұл тапсырма көлемінен көп — чатта талқылаңыз'));
+  t.logged+=v;now+=24*H;ev(['par'],`${child.n} отметила ${num(v)} ч. Всего ${num(t.logged)} из ${t.hours}.`,`${child.n} ${num(v)} сағ белгіледі. Барлығы ${num(t.logged)}/${t.hours}.`,t.title)},
+ submit:id=>{const t=T(id);t.result=$('rl'+id).value;t.comment=$('rc'+id).value;t.status='review';t.deadline=now+72*H;sys(t,'Результат сдан. У компании 3 дня на приёмку.','Нәтиже тапсырылды. Компанияда қабылдауға 3 күн бар.');ev(['emp'],`Результат сдан. Примите до ${fmt(t.deadline)}, иначе автоприёмка.`,`Нәтиже тапсырылды. ${fmt(t.deadline)} дейін қабылдаңыз, әйтпесе автоқабылдау.`,t.title);ev(['par'],'Ребёнок сдал результат.','Бала нәтижені тапсырды.',t.title)},
+ quit:id=>{const t=T(id);if(t.logged>0){S.stuStrikes++;S.partPaid=(S.partPaid||0)+Math.round(t.pay*t.logged/t.hours);if(S.stuStrikes>=2)S.pause=true}
+  t.cancelNote=t.logged>0?L(`Школьник отказался после ${num(t.logged)} ч; оплачено пропорционально.`,`Оқушы ${num(t.logged)} сағаттан кейін бас тартты; пропорционалды төленді.`):L('Школьник отказался до начала, без штрафа.','Оқушы басталғанға дейін бас тартты, айыппұлсыз.');
+  if(t.logged>0)t.status='cancelled';else{t.status='open';t.apps=t.apps.filter(a=>a.n!==t.worker);t.worker=null}ev(['emp','par'],t.cancelNote,t.cancelNote,t.title)},
+ complain:id=>{const t=T(id);t.prev=t.status;t.status='frozen';t.claim=L('Предложили встретиться вечером не по адресу компании','Компания мекенжайынан тыс кешке кездесуді ұсынды');sys(t,'Задача заморожена по жалобе. Модератор свяжется с родителем в течение 24 ч.','Тапсырма шағым бойынша тоқтатылды. Модератор 24 сағ ішінде ата-анамен байланысады.');ev(['mod'],'Срочно: жалоба по задаче с несовершеннолетним.','Шұғыл: кәмелетке толмағанмен тапсырма бойынша шағым.',t.title);ev(['emp','par','stu'],'Задача заморожена по жалобе до решения модератора.','Тапсырма модератор шешіміне дейін шағым бойынша тоқтатылды.',t.title)},
+ accept:id=>{const t=T(id);t.status='done';t.payment='paid';sys(t,'Работа принята. Оплата отправлена родителю.','Жұмыс қабылданды. Төлем ата-анаға жіберілді.');ev(['par'],t.pay?`Выплата ${money(t.pay)} отправлена на карту ${child.card}.`:'Работа принята.',t.pay?`${money(t.pay)} төлем ${child.card} картасына жіберілді.`:'Жұмыс қабылданды.',t.title);ev(['stu'],'Работу приняли! Ждите отзыв.','Жұмыс қабылданды! Пікірді күтіңіз.',t.title)},
+ autoaccept:id=>{now=T(id).deadline+H;A.accept(id);ev(['emp'],'Работа принята автоматически: 3 дня без ответа.','Жұмыс автоматты қабылданды: 3 күн жауапсыз.',T(id).title)},
+ rework:id=>{const t=T(id),v=$('rw'+id).value.trim();if(!v)return toast(L('Напишите, что исправить','Нені түзету керектігін жазыңыз'));t.rework++;t.status='work';t.deadline=now+72*H;t.chat.push({from:'emp',text:L('Доработка: ','Пысықтау: ')+v,at:now});ev(['stu','par'],`Нужна доработка: ${v}`,`Пысықтау керек: ${v}`,t.title)},
+ dispute:id=>{const t=T(id),v=$('rw'+id).value.trim();if(!v)return toast(L('Опишите, что не соответствует','Нені сай еместігін сипаттаңыз'));t.prev='review';t.status='dispute';t.claim=v;ev(['mod'],'Открыт спор о качестве.','Сапа туралы дау ашылды.',t.title);ev(['stu','par'],'Компания открыла спор. Деньги заморожены, решит модератор.','Компания дау ашты. Ақша тоқтатылды, модератор шешеді.',t.title)},
+ resStu:id=>{A.accept(id);ev(['emp'],'Модератор: работа соответствует описанию. Оплата выплачена.','Модератор: жұмыс сипаттамаға сай. Төлем төленді.',T(id).title)},
+ resCo:id=>{const t=T(id);t.status='cancelled';t.cancelNote=L('Модератор вернул оплату компании.','Модератор төлемді компанияға қайтарды.');ev(['emp','stu','par'],t.cancelNote,t.cancelNote,t.title)},
+ unfreeze:id=>{const t=T(id);t.status=t.prev||'work';t.deadline=(t.deadline||now)+24*H;sys(t,'Модератор проверил жалобу. Работа продолжается.','Модератор шағымды тексерді. Жұмыс жалғасады.');ev(['emp','stu','par'],'Жалоба не подтвердилась, задача продолжается.','Шағым расталмады, тапсырма жалғасады.',t.title)},
+ ban:id=>{const t=T(id),k=t.coN?'new':t.co;S.coStrikes[k]=(S.coStrikes[k]||0)+1;t.status='cancelled';t.cancelNote=L('Нарушение подтверждено, часы оплачены.','Бұзушылық расталды, сағаттар төленді.');ev(['emp'],`Нарушение подтверждено (${S.coStrikes[k]} из 3).`,`Бұзушылық расталды (3-тен ${S.coStrikes[k]}).`,t.title);ev(['par','stu'],'Нарушение подтверждено, задача закрыта, часы оплачены.','Бұзушылық расталды, тапсырма жабылды, сағаттар төленді.',t.title)},
+ star:v=>{const [id,i,n]=v.split(':');S.stars[id+':'+i]=+n},
+ rev:v=>{const [id,inv]=v.split(':'),t=T(id),sc=[0,1,2].map(i=>S.stars[id+':'+i]||0);if(sc.some(x=>!x))return toast(L('Поставьте оценки','Баға қойыңыз'));
+  t.rating=Math.round(sc.reduce((a,b)=>a+b)/3);t.review=$('tx'+id).value.trim()||L('Работа выполнена по описанию и в срок.','Жұмыс сипаттамаға сай әрі мерзімінде орындалды.');t.invite=inv;t.reviewed=true;
+  ev(['stu','par'],inv==='none'?'Компания оставила отзыв.':inv==='repeat'?'Отзыв + приглашение на повторную задачу! Новое согласие придёт отдельно.':'Отзыв + приглашение на стажировку! Договор придёт родителю на подпись.',inv==='none'?'Компания пікір қалдырды.':inv==='repeat'?'Пікір + қайта тапсырмаға шақыру! Жаңа келісім бөлек келеді.':'Пікір + тағылымдамаға шақыру! Шарт ата-анаға қол қоюға келеді.',t.title);toast(L('Отзыв опубликован — метрика обновилась','Пікір жарияланды — метрика жаңарды'))},
+ revoke:()=>{S.generalConsent=false;tasks.filter(t=>t.worker===child.n&&['consent','work','review'].includes(t.status)).forEach(t=>{t.status='cancelled';t.cancelNote=L('Родитель отозвал согласие; отмеченные часы оплачены.','Ата-ана келісімді қайтарды; белгіленген сағаттар төленді.');S.partPaid=(S.partPaid||0)+Math.round(t.pay*t.logged/t.hours);ev(['emp'],t.cancelNote,t.cancelNote,t.title)});ev(['stu','par'],'Общее согласие отозвано. Отклики закрыты.','Жалпы келісім қайтарылды. Өтінімдер жабылды.')},
+ regrant:()=>{S.generalConsent=true;ev(['stu','par'],'Общее согласие подписано снова.','Жалпы келісім қайта қол қойылды.')},
+ erase:()=>{ev(['par','mod'],'Запрос на удаление данных принят. Срок — 30 дней.','Деректерді жою сұрауы қабылданды. Мерзімі — 30 күн.');toast(L('Запрос на удаление отправлен','Жою сұрауы жіберілді'))}};
+
+/* ---------- render ---------- */
+function kpi(){const A2=allDone(),I=A2.filter(x=>x.invite!=='none');$('kpiV').textContent=pct(I.length,A2.length)+'%';$('kpiS').textContent=L(`${I.length} из ${A2.length} завершённых задач`,`${A2.length} аяқталған тапсырманың ${I.length}`);$('kpiL').textContent=L('Пробных задач закончились приглашением','Сынақ тапсырмалары шақырумен аяқталды')}
+function render(){navR();kpi();const keep=S.view==='emp'&&$('f-title')?{t:$('f-title').value,d:$('f-desc').value,h:$('f-h').value,w:$('f-w').value,a:$('f-age').value,p:$('f-pay').value,c:[...document.querySelectorAll('.law input')].map(c=>c.checked)}:null;
+ $('app').innerHTML={emp:vEmp,stu:vStu,par:vPar,mod:vMod,how:vHow,dash:vDash,pitch:vPitch}[S.view]();
+ if(S.view==='emp'){if(keep&&!render.fresh){$('f-title').value=keep.t;$('f-desc').value=keep.d;$('f-h').value=keep.h;$('f-w').value=keep.w;$('f-age').value=keep.a;$('f-pay').value=keep.p;keep.c.forEach((v,i)=>$('c'+i).checked=v)}render.fresh=false;emp()}
+ document.querySelectorAll('.msgs').forEach(m=>m.scrollTop=m.scrollHeight)}
+function texts(){document.documentElement.lang=lang==='ru'?'ru':'kk';$('heroT').textContent=L('Первая безопасная задача для школьника — от местного бизнеса','Оқушыға арналған қауіпсіз алғашқы тапсырма — жергілікті бизнестен');
+ $('heroP').textContent=L('Компания из любого региона публикует задачу на 5–15 часов. Родитель подписывает согласие в eGov, деньги лежат в безопасной сделке, общение — в чате под присмотром. Школьник получает верифицированный отзыв и приглашение.','Кез келген өңірдегі компания 5–15 сағаттық тапсырма жариялайды. Ата-ана eGov-та келісімге қол қояды, ақша қауіпсіз мәміледе, байланыс — бақыланатын чатта. Оқушы расталған пікір мен шақыру алады.');
+ $('foot').textContent=L('Прототип для хакатона. Пилот — Караганда, дальше вся страна. Компании и люди вымышлены; eGov, реестр и платежи имитируются.','Хакатонға арналған прототип. Пилот — Қарағанды, кейін бүкіл ел. Компаниялар мен адамдар ойдан алынған; eGov, тізілім және төлемдер имитацияланады.');
+ $('l-ru').classList.toggle('on',lang==='ru');$('l-kz').classList.toggle('on',lang==='kz')}
+function go(v){S.view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();scrollTo({top:0})}
+
+document.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)return go(nb.dataset.v);
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;const before=JSON.stringify([tasks.map(t=>t.status),S.events.length]);
+ const res=f(b.dataset.id,b);if(b.dataset.a==='tpl')render.fresh=true;render()});
+document.addEventListener('input',e=>{if(['f-h','f-w','f-age'].includes(e.target.id))emp()});
+document.addEventListener('change',e=>{const id=e.target.id;if(id&&id.startsWith('c')&&e.target.closest('.law'))emp();if(id==='f-w'||id==='f-age')emp();
+ if(id==='as'){S.me=+e.target.value;render.fresh=true;render()}if(id==='sreg'){S.sreg=e.target.value;render()}if(id==='dreg'){S.dreg=e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('ci')){const b=e.target.parentNode.querySelector('button');b&&b.click()}});
+$('l-ru').onclick=()=>{lang='ru';texts();render()};$('l-kz').onclick=()=>{lang='kz';texts();render()};
+try{const s=localStorage.getItem('qadam-lang');if(s==='kz'||s==='ru')lang=s}catch(e){}
+['l-ru','l-kz'].forEach(i=>$(i).addEventListener('click',()=>{try{localStorage.setItem('qadam-lang',lang)}catch(e){}}));
+const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))S.view=h0;
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.some(x=>x[0]===v)&&v!==S.view)go(v)});
+texts();render();
+}
+</script>
+</body>
+</html>
